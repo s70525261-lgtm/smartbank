@@ -15,6 +15,12 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 public class LedgerEntry {
+    // Hibernate discriminator: immutable tenant on every persisted banking record.
+    @org.hibernate.annotations.TenantId
+    @jakarta.persistence.Column(name="tenant_code", nullable=false, length=32, updatable=false)
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private String tenantCode;
+
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

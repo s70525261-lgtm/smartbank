@@ -42,12 +42,12 @@ public class KycController {
     @PutMapping({"/api/admin/kyc/{customerId}/verify","/api/officer/customers/{customerId}/kyc/verify"})
     @PreAuthorize("hasRole('BANK_OFFICER')")
     public ResponseEntity<?> approve(Authentication auth,HttpServletRequest request,@PathVariable Long customerId,@RequestBody KycService.Review review){
-        kyc.approve(customerId,actor(auth),review,request.getRemoteAddr());return ResponseEntity.ok(java.util.Map.of("kycStatus","VERIFIED"));
+        var customer=kyc.approve(customerId,actor(auth),review,request.getRemoteAddr());return ResponseEntity.ok(java.util.Map.of("kycStatus",customer.getKycStatus().name()));
     }
     @PutMapping({"/api/admin/kyc/{customerId}/reject","/api/officer/customers/{customerId}/kyc/reject"})
     @PreAuthorize("hasRole('BANK_OFFICER')")
     public ResponseEntity<?> reject(Authentication auth,HttpServletRequest request,@PathVariable Long customerId,@RequestBody KycService.Review review){
-        kyc.reject(customerId,actor(auth),review,request.getRemoteAddr());return ResponseEntity.ok(java.util.Map.of("kycStatus","REJECTED"));
+        var customer=kyc.reject(customerId,actor(auth),review,request.getRemoteAddr());return ResponseEntity.ok(java.util.Map.of("kycStatus",customer.getKycStatus().name()));
     }
     private User actor(Authentication auth){if(auth==null||!(auth.getPrincipal() instanceof User user))throw new AccessDeniedException("Authentication required.");return user;}
 }

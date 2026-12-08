@@ -6,6 +6,12 @@ import java.time.*;
 @Entity @Table(name="kyc_submissions", indexes=@Index(name="idx_kyc_queue",columnList="status,submitted_at"))
 @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
 public class KycSubmission {
+    // Hibernate discriminator: immutable tenant on every persisted banking record.
+    @org.hibernate.annotations.TenantId
+    @jakarta.persistence.Column(name="tenant_code", nullable=false, length=32, updatable=false)
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private String tenantCode;
+
     @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id;
     @Column(nullable=false) private Long customerId;
     @Column(nullable=false,length=100) private String fullName;

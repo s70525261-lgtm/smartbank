@@ -9,7 +9,7 @@ import OfficerCases from "./OfficerCases";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8081";
 
-function OfficerDashboard({ token, onLogout }) {
+function OfficerDashboard({ token, onLogout, onEnterprise }) {
 
   const [activePage, setActivePage] = useState("dashboard");
 
@@ -1727,6 +1727,7 @@ function OfficerDashboard({ token, onLogout }) {
         </div>
 
         <nav className="sidebar-nav">
+          <button className="nav-link" onClick={onEnterprise}><span><BankIcon name="settings"/></span> Enterprise workspace</button>
 
           <button
             className={`nav-link ${

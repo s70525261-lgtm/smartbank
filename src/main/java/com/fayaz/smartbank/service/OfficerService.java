@@ -14,15 +14,18 @@ public class OfficerService {
     private final TransactionService transactionService;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final com.fayaz.smartbank.enterprise.TenantDirectory tenants;
 
-    public OfficerService(TransactionService transactionService, UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public OfficerService(TransactionService transactionService, UserRepository userRepository, PasswordEncoder passwordEncoder, com.fayaz.smartbank.enterprise.TenantDirectory tenants) {
         this.transactionService = transactionService;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.tenants=tenants;
     }
 
     @Transactional
     public User createOfficer(String username, String email, String password) {
+        if(!com.fayaz.smartbank.enterprise.EnterpriseAccess.DEFAULT.equals(com.fayaz.smartbank.enterprise.TenantContext.current()))throw new org.springframework.security.access.AccessDeniedException("Use institution administrator maker-checker onboarding.");
         String cleanUsername = username == null ? "" : username.trim();
         String cleanEmail = email == null ? "" : email.trim().toLowerCase();
         if (userRepository.existsByUsername(cleanUsername)) {
@@ -38,7 +41,9 @@ public class OfficerService {
                 .role(Role.BANK_OFFICER)
                 .status(UserStatus.ACTIVE)
                 .build();
-        return userRepository.save(officer);
+        User saved=userRepository.save(officer);
+        tenants.enroll(saved.getId(),com.fayaz.smartbank.enterprise.TenantContext.current());
+        return saved;
     }
     public Transaction approveTransaction(Long transactionId, String reason) {
         return transactionService.approvePendingTransaction(transactionId,reason);

@@ -19,7 +19,7 @@ public class DataInitializer {
             UserRepository userRepository,
             AccountRepository accountRepository,
             PasswordEncoder passwordEncoder,
-            @Value("${smartbank.officer.password:Officer@123}") String officerPassword
+            @Value("${smartbank.officer.password:}") String officerPassword
     ) {
         return args -> {
 
@@ -27,7 +27,7 @@ public class DataInitializer {
                     .filter(account -> account.getIfscCode() == null || account.getIfscCode().isBlank())
                     .forEach(account -> { account.setIfscCode("SBNK0000001"); accountRepository.save(account); });
 
-            if (userRepository.findByUsername("officer").isEmpty()) {
+            if (!officerPassword.isBlank() && userRepository.findByUsername("officer").isEmpty()) {
 
                 User officer = User.builder()
                         .username("officer")

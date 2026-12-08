@@ -20,6 +20,7 @@ public class JwtService {
             @Value("${smartbank.jwt.secret}") String secret,
             @Value("${smartbank.jwt.expiration-ms:3600000}") long expiration
     ) {
+        if (secret == null || secret.getBytes(StandardCharsets.UTF_8).length < 32) throw new IllegalStateException("Configure SMARTBANK_JWT_SECRET with at least 32 bytes.");
         this.secretKey = Keys.hmacShaKeyFor(
                 secret.getBytes(StandardCharsets.UTF_8)
         );
@@ -44,6 +45,13 @@ public class JwtService {
                 .signWith(secretKey)
                 .compact();
     }
+
+    public String generateMfaToken(String username,String role) {
+        return Jwts.builder().subject(username).claim("role",role).claim("mfa",true)
+                .issuedAt(new Date()).expiration(new Date(System.currentTimeMillis()+expiration))
+                .signWith(secretKey).compact();
+    }
+    public boolean hasMfa(String token) {return Boolean.TRUE.equals(getClaims(token).get("mfa",Boolean.class));}
 
     public String extractUsername(String token) {
 

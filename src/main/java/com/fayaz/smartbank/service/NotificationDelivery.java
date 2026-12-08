@@ -22,8 +22,12 @@ public class NotificationDelivery {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(NotificationDelivery.class);
 
     // The feed is committed with the transfer; delivery retries independently of balances.
+    @org.springframework.beans.factory.annotation.Autowired private com.fayaz.smartbank.enterprise.TenantDirectory tenants;
     @Scheduled(fixedDelay = 15000)
     public void deliver() {
+        for(String t:tenants.activeTenants()) com.fayaz.smartbank.enterprise.TenantContext.run(t,this::deliverTenant);
+    }
+    private void deliverTenant() {
         if (!mail.isConfigured()) return;
         for (var n : notifications.findTop20BySentAtIsNullAndNextAttemptAtBeforeAndEmailAttemptsLessThanOrderByCreatedAtAsc(LocalDateTime.now(), 5)) {
             try {

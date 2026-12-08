@@ -8,6 +8,12 @@ import java.time.LocalDateTime;
 @Table(name = "customer_notifications", indexes = @Index(name = "idx_notification_customer", columnList = "customer_id,created_at"))
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class CustomerNotification {
+    // Hibernate discriminator: immutable tenant on every persisted banking record.
+    @org.hibernate.annotations.TenantId
+    @jakarta.persistence.Column(name="tenant_code", nullable=false, length=32, updatable=false)
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private String tenantCode;
+
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @JsonIgnore

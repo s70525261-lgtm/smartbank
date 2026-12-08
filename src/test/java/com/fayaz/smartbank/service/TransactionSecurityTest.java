@@ -46,10 +46,15 @@ class TransactionSecurityTest {
  @Test void autoOnlyAtDeadline(){tx.setHoldMode(HoldMode.AUTO_RELEASE);tx.setStatus(TransactionStatus.PENDING);service.processDueHold(1L);assertEquals(TransactionStatus.PENDING,tx.getStatus());tx.setHoldUntil(LocalDateTime.now(clock));service.processDueHold(1L);assertEquals(TransactionStatus.COMPLETED,tx.getStatus());assertEquals(ReleasedVia.AUTO,tx.getReleasedVia());verify(ledger,times(1)).save(any(LedgerEntry.class));}
  @Test void officerLimit(){when(ledger.dailyTransferTotal(eq(1L),any(),any())).thenReturn(new BigDecimal("99000"));assertThrows(IllegalStateException.class,()->service.approvePendingTransaction(1L,"Verified support case"));verify(ledger,never()).save(any());}
  @Test void trustedCredentialReleasesWithoutOtp(){
+   tx.setStatus(TransactionStatus.PENDING);
    when(devices.trustedReleaseDevice(1L)).thenReturn(Device.builder().trusted(true).build());
    assertEquals("DEVICE",service.requestTransferOtp("REF",user));
    assertEquals("COMPLETED",service.confirmTransfer("REF",null,user).status());assertEquals(ReleasedVia.DEVICE,tx.getReleasedVia());
    verifyNoInteractions(mail,encoder);verify(ledger,times(1)).save(any(LedgerEntry.class));
+ }
+ @Test void highRiskStillRequiresEmailOnTrustedDevice(){
+   when(devices.trustedReleaseDevice(1L)).thenReturn(Device.builder().trusted(true).build());
+   assertThrows(IllegalStateException.class,()->service.confirmTransfer("REF",null,user));verifyNoInteractions(ledger);
  }
  @Test void cancellationTokenOnlyWorksWhileHeld(){
    String token=HoldSecrets.randomToken();

@@ -18,5 +18,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByEmail(String email);
 
-    List<User> findByRole(Role role);
+    // Legacy notifications must never reach employees from another institution.
+    @org.springframework.data.jpa.repository.Query(value="SELECT u.* FROM users u LEFT JOIN sb_membership m ON u.id=m.user_id WHERE u.role=:#{#role.name()} AND COALESCE(m.tenant,'SMARTBANK')=:tenant",nativeQuery=true)
+    List<User> findByRoleInTenant(@org.springframework.data.repository.query.Param("role") Role role,@org.springframework.data.repository.query.Param("tenant") String tenant);
+    default List<User> findByRole(Role role){return findByRoleInTenant(role,com.fayaz.smartbank.enterprise.TenantContext.current());}
 }

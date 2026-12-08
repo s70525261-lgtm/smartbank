@@ -14,8 +14,12 @@ function Login({ onLogin, onNavigate = () => {} }) {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [resetToken, setResetToken] = useState(initialResetToken);
+  const [challengeId,setChallengeId]=useState("");
   const [verificationOtp, setVerificationOtp] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [institution,setInstitution]=useState("SMARTBANK");
+  const [institutions,setInstitutions]=useState([{code:"SMARTBANK",name:"SmartBank"}]);
+  useEffect(()=>{const c=new AbortController();fetch(API_URL+"/api/auth/institutions",{signal:c.signal}).then(r=>r.ok?r.json():[]).then(rows=>{if(Array.isArray(rows)&&rows.length)setInstitutions(rows);}).catch(()=>{});return()=>c.abort();},[]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState(initialResetToken ? "A secure password reset link was opened. Choose a new password." : "");
@@ -94,6 +98,17 @@ function Login({ onLogin, onNavigate = () => {} }) {
     if (mode === "forgot") return requestReset();
     if (mode === "verify") return verifyRegistration();
     if (mode === "reset") return resetPassword();
+    if (mode === "mfa") {
+      if (!/^\d{6}$/.test(verificationOtp)) return setError("Enter the six-digit code.");
+      setLoading(true);
+      try {
+        const res=await fetch(API_URL+"/api/auth/verify-mfa",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({challengeId,otp:verificationOtp})});
+        const data=await res.json().catch(()=>({}));
+        if(!res.ok||!data.token)throw new Error(data.message||"Verification failed.");
+        onLogin(data.token,data.role);
+      } catch(e){setError(e.message);} finally{setLoading(false);}
+      return;
+    }
 
     const cleanUsername = username.trim();
     const cleanEmail = email.trim().toLowerCase();
@@ -111,7 +126,7 @@ function Login({ onLogin, onNavigate = () => {} }) {
       const response = await fetch(`${API_URL}/api/auth/${mode === "login" ? "login" : "register"}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(mode === "login" ? { username: cleanUsername, password } : { username: cleanUsername, email: cleanEmail, password }),
+        body: JSON.stringify(mode === "login" ? { username: cleanUsername, password } : { username: cleanUsername, email: cleanEmail, password, institution }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.message || data.error || "Unable to complete the request.");
@@ -121,6 +136,7 @@ function Login({ onLogin, onNavigate = () => {} }) {
         setMode("verify");
         return;
       }
+      if(data.mfaRequired){setChallengeId(data.challengeId);setPassword("");setVerificationOtp("");setMode("mfa");setMessage(data.message);return;}
       if (!data.token) throw new Error("Authentication token was not returned.");
       onLogin(data.token, data.role);
     } catch (err) {
@@ -133,9 +149,9 @@ function Login({ onLogin, onNavigate = () => {} }) {
     setUsername(""); setEmail(""); setPassword(""); setConfirmPassword(""); setResetToken(""); setVerificationOtp(""); resetMessages();
   };
 
-  const heading = mode === "login" ? "Welcome back" : mode === "register" ? "Create your registration" : mode === "verify" ? "Verify your email" : mode === "forgot" ? "Forgot password" : "Reset your password";
-  const subheading = mode === "login" ? "Sign in to access your banking dashboard." : mode === "register" ? "Verify your email first. A savings account is opened only after identity verification." : mode === "verify" ? `Enter the 6-digit code sent to ${email}.` : mode === "forgot" ? "Enter your username or email to receive a secure password reset link." : "Open the secure reset link from your email and choose a new password.";
-  const submitLabel = mode === "login" ? "Sign in" : mode === "register" ? "Register" : mode === "verify" ? "Verify email" : mode === "forgot" ? "Send reset request" : "Reset password";
+  const heading = mode === "mfa" ? "Verify privileged sign-in" : mode === "login" ? "Welcome back" : mode === "register" ? "Create your registration" : mode === "verify" ? "Verify your email" : mode === "forgot" ? "Forgot password" : "Reset your password";
+  const subheading = mode === "mfa" ? "Enter the 6-digit security code sent to your registered email." : mode === "login" ? "Sign in to access your banking dashboard." : mode === "register" ? "Verify your email first. A savings account is opened only after identity verification." : mode === "verify" ? `Enter the 6-digit code sent to ${email}.` : mode === "forgot" ? "Enter your username or email to receive a secure password reset link." : "Open the secure reset link from your email and choose a new password.";
+  const submitLabel = mode === "mfa" ? "Verify sign-in" : mode === "login" ? "Sign in" : mode === "register" ? "Register" : mode === "verify" ? "Verify email" : mode === "forgot" ? "Send reset request" : "Reset password";
 
   return (
     <main className="login-page">
@@ -170,8 +186,9 @@ function Login({ onLogin, onNavigate = () => {} }) {
                 <div className="input-wrapper"><span className="input-icon"><BankIcon name="profile"/></span><input id="username" value={username} onChange={e => { setUsername(e.target.value); resetMessages(); }} placeholder={mode === "forgot" ? "Enter username or email" : "Enter your username"} autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={60} disabled={loading} /></div>
               </div>
             )}
+            {mode === "register" && <div className="form-group"><label htmlFor="institution">Banking institution</label><select id="institution" value={institution} onChange={e=>setInstitution(e.target.value)} disabled={loading}>{institutions.map(bank=><option key={bank.code} value={bank.code}>{bank.name}</option>)}</select></div>}
             {mode === "register" && <div className="form-group"><label htmlFor="email">Email</label><div className="input-wrapper"><span className="input-icon"><BankIcon name="mail"/></span><input id="email" type="email" value={email} onChange={e => { setEmail(e.target.value); resetMessages(); }} placeholder="name@gmail.com" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} maxLength={120} disabled={loading} /></div></div>}
-            {mode === "verify" && <div className="form-group"><label htmlFor="verificationOtp">Email Verification Code</label><div className="input-wrapper"><span className="input-icon"><BankIcon name="key"/></span><input id="verificationOtp" inputMode="numeric" maxLength={6} value={verificationOtp} onChange={e => { setVerificationOtp(e.target.value.replace(/\D/g, "")); resetMessages(); }} placeholder="Enter 6-digit code" autoComplete="one-time-code" disabled={loading} /></div></div>}
+            {(mode === "verify" || mode === "mfa") && <div className="form-group"><label htmlFor="verificationOtp">Email Verification Code</label><div className="input-wrapper"><span className="input-icon"><BankIcon name="key"/></span><input id="verificationOtp" inputMode="numeric" maxLength={6} value={verificationOtp} onChange={e => { setVerificationOtp(e.target.value.replace(/\D/g, "")); resetMessages(); }} placeholder="Enter 6-digit code" autoComplete="one-time-code" disabled={loading} /></div></div>}
             {mode === "reset" && <div className="form-group"><label htmlFor="resetToken">Reset Token</label><div className="input-wrapper"><span className="input-icon"><BankIcon name="key"/></span><input id="resetToken" value={resetToken} onChange={e => setResetToken(e.target.value)} placeholder="Secure token from your email link" disabled={loading} readOnly={Boolean(new URLSearchParams(window.location.search).get("resetToken"))} /></div></div>}
             {(mode === "login" || mode === "register" || mode === "reset") && <div className="form-group"><label htmlFor="password">{mode === "reset" ? "New Password" : "Password"}</label><div className="input-wrapper"><span className="input-icon"><BankIcon name="dot"/></span><input id="password" type={showPassword ? "text" : "password"} value={password} onChange={e => { setPassword(e.target.value); resetMessages(); }} placeholder={mode === "reset" ? "Enter new password" : "Enter your password"} autoComplete={mode === "login" ? "current-password" : "new-password"} disabled={loading} /><button type="button" className="password-toggle" aria-pressed={showPassword} aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(v => !v)} disabled={loading}>{showPassword ? "Hide" : "Show"}</button></div></div>}
             {(mode === "register" || mode === "reset") && <div className="form-group"><label htmlFor="confirmPassword">Confirm Password</label><div className="input-wrapper"><span className="input-icon"><BankIcon name="dot"/></span><input id="confirmPassword" type={showPassword ? "text" : "password"} value={confirmPassword} onChange={e => { setConfirmPassword(e.target.value); resetMessages(); }} placeholder="Confirm password" autoComplete="new-password" disabled={loading} /></div></div>}
@@ -201,6 +218,7 @@ function Login({ onLogin, onNavigate = () => {} }) {
             </button>
           )}
           <div className="login-footer"><span aria-hidden="true"><BankIcon name="lock"/></span>Your connection is protected by secure authentication.</div>
+          <button className="switch-mode" type="button" onClick={()=>onNavigate("/platform")}>Explore the enterprise platform</button>
           <SiteFooter onNavigate={onNavigate} />
         </div>
       </section>

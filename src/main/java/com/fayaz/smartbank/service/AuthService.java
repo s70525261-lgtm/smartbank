@@ -33,6 +33,7 @@ public class AuthService {
     private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final MailService mailService;
     private final EmailVerificationTokenRepository emailVerificationTokenRepository;
+    private final com.fayaz.smartbank.enterprise.TenantDirectory tenants;
 
     @Value("${smartbank.frontend-url:http://localhost:5173}")
     private String frontendUrl;
@@ -65,7 +66,7 @@ public class AuthService {
         }
 
         emailVerificationTokenRepository.deleteByEmail(cleanEmail);
-        String otp = String.format("%06d", java.util.concurrent.ThreadLocalRandom.current().nextInt(1_000_000));
+        String otp = String.format("%06d", new java.security.SecureRandom().nextInt(1_000_000));
         EmailVerificationToken verification = EmailVerificationToken.builder()
                 .username(cleanUsername)
                 .fullName(cleanName)
@@ -80,16 +81,20 @@ public class AuthService {
                 .createdAt(LocalDateTime.now())
                 .build();
         emailVerificationTokenRepository.save(verification);
+        tenants.registration(cleanEmail,com.fayaz.smartbank.enterprise.TenantContext.current());
 
         sendVerificationEmail(cleanUsername, cleanEmail, otp);
         return new RegistrationResponse("Verification code sent to your Gmail address. The code expires in 5 minutes.", cleanEmail);
     }
 
-    @Transactional
+    public static class InvalidRegistrationOtp extends IllegalArgumentException { public InvalidRegistrationOtp(){super("Invalid verification code.");} }
+
+    @Transactional(noRollbackFor=InvalidRegistrationOtp.class)
     public AuthResponse verifyRegistration(String email, String otp) {
         String cleanEmail = email == null ? "" : email.trim().toLowerCase();
         EmailVerificationToken verification = emailVerificationTokenRepository.findTopByEmailOrderByCreatedAtDesc(cleanEmail)
                 .orElseThrow(() -> new RuntimeException("No active verification request was found."));
+        if (!tenants.registrationTenant(cleanEmail).equals(com.fayaz.smartbank.enterprise.TenantContext.current())) throw new IllegalStateException("Registration institution changed. Please retry.");
         if (verification.isUsed() || verification.getExpiresAt().isBefore(LocalDateTime.now())) {
             throw new RuntimeException("Verification code has expired. Please register again.");
         }
@@ -99,7 +104,7 @@ public class AuthService {
         if (!passwordEncoder.matches(otp == null ? "" : otp.trim(), verification.getOtpHash())) {
             verification.setAttempts(verification.getAttempts() + 1);
             emailVerificationTokenRepository.save(verification);
-            throw new RuntimeException("Invalid verification code.");
+            throw new InvalidRegistrationOtp();
         }
         if (userRepository.existsByUsername(verification.getUsername())) throw new RuntimeException("Username already exists");
         if (userRepository.existsByEmail(verification.getEmail())) throw new RuntimeException("Email already exists");
@@ -112,6 +117,7 @@ public class AuthService {
                 .status(UserStatus.ACTIVE)
                 .build();
         userRepository.save(user);
+        tenants.enroll(user.getId(),com.fayaz.smartbank.enterprise.TenantContext.current());
 
         Customer customer = Customer.builder().user(user).customerNumber(generateCustomerNumber())
                 .fullName(verification.getFullName())
@@ -122,6 +128,7 @@ public class AuthService {
                 .status(CustomerStatus.PENDING_KYC).build();
         customerRepository.save(customer);
 
+        tenants.finishRegistration(cleanEmail);
         verification.setUsed(true);
         emailVerificationTokenRepository.save(verification);
 

@@ -6,6 +6,12 @@ import java.time.LocalDateTime;
 @Entity @Table(name="audit_events")
 @Getter @Builder @NoArgsConstructor @AllArgsConstructor
 public class AuditEvent {
+    // Hibernate discriminator: immutable tenant on every persisted banking record.
+    @org.hibernate.annotations.TenantId
+    @jakarta.persistence.Column(name="tenant_code", nullable=false, length=32, updatable=false)
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private String tenantCode;
+
     @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id;
     @Column(nullable=false) private Long actorId;
     @Column(nullable=false,length=30) private String actorRole;

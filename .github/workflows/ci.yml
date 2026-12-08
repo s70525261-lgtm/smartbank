@@ -48,3 +48,12 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+      - name: Install browser smoke test dependencies
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Responsive browser smoke test
+        run: |
+          npm run dev -- --host 127.0.0.1 > /tmp/smartbank-vite.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:5173/ >/dev/null && break; sleep 1; done
+          python tests/enterprise_smoke.py

@@ -15,4 +15,4 @@ export function usePath() {
   }];
 }
 
-export const KNOWN_PATHS = ["/", "/privacy", "/terms", "/cancel-hold"];
+export const KNOWN_PATHS = ["/", "/privacy", "/terms", "/cancel-hold", "/platform", "/enterprise"];

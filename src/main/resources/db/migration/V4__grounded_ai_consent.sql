@@ -1,0 +1,1 @@
+ALTER TABLE sb_document ADD COLUMN external_approved BOOLEAN NOT NULL DEFAULT FALSE;

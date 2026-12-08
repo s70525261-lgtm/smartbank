@@ -18,6 +18,10 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final AuthService authService;
+    private final com.fayaz.smartbank.enterprise.TenantDirectory tenants;
+
+    @GetMapping("/institutions") public Object institutions(){return tenants.publicInstitutions();}
+    private final com.fayaz.smartbank.enterprise.EnterpriseMfa enterpriseMfa;
 
     // =========================================================
     // REGISTER
@@ -29,14 +33,14 @@ public class AuthController {
     ) {
 
         AuthService.RegistrationResponse response =
-                authService.register(
+                com.fayaz.smartbank.enterprise.TenantContext.within(tenants.active(request.institution()), () -> authService.register(
                         request.username(),
                         request.email(),
                         request.password(),
                         request.fullName(),
                         request.phone(),
                         request.dateOfBirth()
-                );
+                ));
 
         return ResponseEntity
                 .status(HttpStatus.OK)
@@ -46,7 +50,7 @@ public class AuthController {
     @PostMapping("/verify-registration")
     public ResponseEntity<AuthService.AuthResponse> verifyRegistration(
             @Valid @RequestBody VerifyRegistrationRequest request) {
-        return ResponseEntity.ok(authService.verifyRegistration(request.email(), request.otp()));
+        return ResponseEntity.ok(com.fayaz.smartbank.enterprise.TenantContext.within(tenants.registrationTenant(request.email()), ()->authService.verifyRegistration(request.email(), request.otp())));
     }
 
     // =========================================================
@@ -54,7 +58,7 @@ public class AuthController {
     // =========================================================
 
     @PostMapping("/login")
-    public ResponseEntity<AuthService.AuthResponse> login(
+    public ResponseEntity<Object> login(
             @Valid @RequestBody LoginRequest request
     ) {
 
@@ -64,8 +68,11 @@ public class AuthController {
                         request.password()
                 );
 
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(enterpriseMfa.afterPassword(response));
     }
+
+    @PostMapping("/verify-mfa")
+    public ResponseEntity<AuthService.AuthResponse> verifyMfa(@RequestBody com.fayaz.smartbank.enterprise.EnterpriseMfa.Verify request){return ResponseEntity.ok(enterpriseMfa.verify(request));}
 
     @PostMapping("/forgot-password")
     public ResponseEntity<PasswordResetResponse> forgotPassword(
@@ -129,7 +136,8 @@ public class AuthController {
             @Size(max = 20)
             String phone,
 
-            java.time.LocalDate dateOfBirth
+            java.time.LocalDate dateOfBirth,
+            @Size(max=32) String institution
     ) {
     }
 

@@ -1,4 +1,4 @@
-# SmartBank
+# SmartBank — AI-enabled Enterprise Banking Operations and Risk Intelligence Platform
 
 A secure full-stack digital banking platform with JWT authentication, customer and officer management, risk-aware money transfers, KYC, OTP email verification and a digital ledger.
 
@@ -55,15 +55,7 @@ From the project root on Windows PowerShell:
 
 The first run creates/updates the JPA tables automatically.
 
-A bank officer is created automatically if one does not already exist:
-
-```text
-username: officer
-password: Officer@123
-role: BANK_OFFICER
-```
-
-Change this demonstration password if this is ever used outside a local demo.
+A bank officer is created automatically only when `SMARTBANK_OFFICER_PASSWORD` is set (username `officer`, role `BANK_OFFICER`). Choose your own strong password; no default credential ships with the project.
 
 ### 4. Frontend
 
@@ -87,7 +79,7 @@ The frontend calls the backend at `http://localhost:8081`.
 2. Verify the email OTP, complete KYC personal details, upload a synthetic ID PDF under 50 KB and capture a live camera selfie, and submit for review.
 3. Log in as an officer and approve the submission after checking both images and the review checklist. Refresh customer KYC status to open the dashboard.
 4. Add a beneficiary using a valid IFSC such as `SBIN0000001`.
-5. Log in as `officer / Officer@123` in another browser/profile when needed.
+5. Log in as `officer` (with the password you set in `SMARTBANK_OFFICER_PASSWORD`) in another browser/profile when needed.
 6. Use Officer > Accounts > Deposit to add demo funds to the customer's account.
 7. Return to the customer and perform a normal transfer.
 8. Create a medium/high-risk scenario with a new device/beneficiary and large amount to observe PENDING/BLOCKED behavior.
@@ -209,3 +201,10 @@ The scheduler runs every minute; a transaction row lock serializes releases, can
 SmartBank uses eight original generated illustrations (banking, identity, safety, transfers, savings, activity, empty states and SmartBot) throughout the sign-in, customer and officer screens, dashboard quick actions, section cards, sidebar support, KYC, and notification/empty states. Resolution-independent SVG icons provide consistent cues for navigation, forms and action buttons. The local WebP assets in `frontend/public/art/` have 360px and 720px responsive variants, reserved intrinsic aspect ratios, and decorative alternative text. No external image service or tracking request is used. The banking forms and controls remain separate from the artwork.
 
 Run the visual viewport smoke check with the Vite development server running, using Python Playwright and Chromium: `python frontend/tests/illustration_smoke.py`.
+
+
+## Enterprise implementation candidate
+
+The enterprise workspace provides institution metadata, membership-scoped staff APIs, email MFA for new privileged roles, versioned policies, separate checker approval, synthetic customer migration, simulated transfers and provider events, internal investigation notes, document retrieval, audit and feedback. Visit /platform for the public overview or use the Enterprise workspace link from the legacy officer portal. Platform and bank administrators require private provisioned credentials; there are no public demo passwords.
+
+All three example organizations are simulated. Existing customer/account/KYC/ledger data stays in the default legacy bank. No real funds settle and no government identity provider is connected. The workspace is not a complete multi-tenant migration of the legacy bank. Read [known limitations](docs/known-limitations.md), [architecture](docs/architecture.md), [requirements traceability](docs/requirements-traceability.md), [customer discovery](docs/customer-discovery.md), [deployment guide](docs/deployment-guide.md), [testing evidence](docs/testing-report.md) and [FDE case study](docs/client-case-study.md) before presenting the project.

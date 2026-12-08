@@ -21,6 +21,7 @@ public class KycService {
     private final KycPdfValidator pdfs;
     private final AuditEventService audit;
     private final KycDocumentCipher cipher;
+    @org.springframework.beans.factory.annotation.Autowired private com.fayaz.smartbank.enterprise.BankReviewService bankReviews;
     @jakarta.persistence.PersistenceContext private jakarta.persistence.EntityManager entityManager;
     private static final SecureRandom RANDOM=new SecureRandom();
     private static final Set<String> ID_TYPES=Set.of("PASSPORT","DRIVING_LICENCE","VOTER_ID","MASKED_AADHAAR");
@@ -85,6 +86,7 @@ public class KycService {
         if(c.getStatus()==CustomerStatus.BLOCKED||c.getStatus()==CustomerStatus.CLOSED)throw new IllegalStateException("Blocked or closed customer cannot be approved.");
         if(!s.getPhone().equals(c.getPhone()) || !s.getFullName().equals(c.getFullName()) || !s.getDateOfBirth().equals(c.getDateOfBirth()))
             throw new IllegalStateException("Submitted details have changed. Reject and request resubmission.");
+        if(!bankReviews.review("KYC",s.getId(),officer,true,"Identity, document and selfie checklist confirmed"))return c;
         c.setKycStatus(KycStatus.VERIFIED);c.setStatus(CustomerStatus.ACTIVE);
         // A legacy customer may already have an account. Never duplicate or overwrite it.
         if(accounts.findByCustomerId(c.getId()).isEmpty()) {
@@ -102,6 +104,7 @@ public class KycService {
         officer(officer);Customer c=locked(customerId);
         KycSubmission s=pending(c,review==null?null:review.submissionId());
         String reason=required(review.reason(),500,"Rejection reason");
+        if(!bankReviews.review("KYC",s.getId(),officer,false,reason))return c;
         s.setStatus(KycSubmissionStatus.REJECTED);s.setRejectionReason(reason);s.setReviewedAt(LocalDateTime.now());s.setReviewerId(officer.getId());
         c.setKycStatus(KycStatus.REJECTED);
         if(c.getStatus()!=CustomerStatus.BLOCKED&&c.getStatus()!=CustomerStatus.CLOSED)c.setStatus(CustomerStatus.PENDING_KYC);

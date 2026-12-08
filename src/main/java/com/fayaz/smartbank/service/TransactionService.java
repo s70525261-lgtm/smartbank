@@ -47,6 +47,15 @@ public class TransactionService {
     private static final SecureRandom RANDOM = new SecureRandom();
     @Value("${smartbank.transfer.daily-limit:100000}")
     private BigDecimal dailyLimit;
+    @org.springframework.beans.factory.annotation.Autowired(required=false) private com.fayaz.smartbank.enterprise.BankingPolicy bankingPolicy;
+    @org.springframework.beans.factory.annotation.Autowired(required=false) private com.fayaz.smartbank.enterprise.BankReviewService bankReviews;
+    private com.fayaz.smartbank.enterprise.BankingPolicy.Snapshot activePolicy(){return bankingPolicy==null?null:bankingPolicy.active();}
+    private boolean officerReview(Transaction tx,boolean approve,String reason){
+        if(bankReviews==null)return true;
+        var auth=org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        if(auth==null||!(auth.getPrincipal() instanceof User officer))throw new AccessDeniedException("Officer review required");
+        return bankReviews.review("TRANSFER",tx.getId(),officer,approve,reason);
+    }
 
 
 
@@ -56,6 +65,9 @@ public class TransactionService {
             throw new IllegalArgumentException("Source account and beneficiary are required");
         }
         validateAmount(request.amount());
+        var snapshot=activePolicy();
+        var institutionPolicy=snapshot==null?null:snapshot.policy();
+        if(institutionPolicy!=null&&(request.amount().compareTo(institutionPolicy.minAmount())<0||request.amount().compareTo(institutionPolicy.maxAmount())>0))throw new IllegalArgumentException("Amount is outside the institution policy limits.");
 
         Account source = getAccountForUpdate(request.sourceAccountId());
         validateActiveAccount(source);
@@ -98,7 +110,7 @@ public class TransactionService {
             deviceRepository.save(device);
         }
 
-        boolean highAmount = request.amount().compareTo(new BigDecimal("50000.00")) >= 0;
+        boolean highAmount = request.amount().compareTo(institutionPolicy==null?new BigDecimal("50000.00"):institutionPolicy.highAmount()) >= 0;
         boolean newBeneficiary = policy.newPayee(beneficiary.getCreatedAt(), now());
         boolean frequent = transactionRepository.countBySourceAccountIdAndCreatedAtAfter(
                 source.getId(), now().minusMinutes(10)) >= 5;
@@ -118,10 +130,12 @@ public class TransactionService {
         boolean cooling = policy.largeNewPayee(newBeneficiary, request.amount());
         RiskAssessmentService.RiskResult rawRisk = riskAssessmentService.calculateRisk(
                 newDevice, newBeneficiary, highAmount, frequent, true, unusualAmount, lateNightLarge, scam);
-        RiskAssessmentService.RiskResult risk = new RiskAssessmentService.RiskResult(rawRisk.score(), rawRisk.riskLevel(),
+        RiskLevel level=institutionPolicy==null?rawRisk.riskLevel():rawRisk.score()>=institutionPolicy.highScore()?RiskLevel.HIGH:rawRisk.score()>=institutionPolicy.mediumScore()?RiskLevel.MEDIUM:RiskLevel.LOW;
+        RiskAssessmentService.RiskResult risk = new RiskAssessmentService.RiskResult(rawRisk.score(), level,
                 rawRisk.reasons() + (cooling ? " New beneficiary cooling-off period applies." : ""),
-                rawRisk.requiresVerification() || cooling);
+                rawRisk.requiresVerification() || cooling || level!=RiskLevel.LOW);
         var decision = policy.decide(risk.riskLevel(), risk.requiresVerification(), cooling, now());
+        if(institutionPolicy!=null&&decision.until()!=null){var configured=now().plusMinutes(institutionPolicy.holdMinutes());if(configured.isAfter(decision.until()))decision=new HoldPolicy.Decision(decision.status(),decision.mode(),configured);}
         TransactionStatus status = decision.status();
         String nonce = decision.until() == null ? null : HoldSecrets.randomToken();
         List<String> codes = new ArrayList<>();
@@ -136,6 +150,7 @@ public class TransactionService {
 
         Transaction transaction = Transaction.builder()
                 .transactionReference(generateTransactionReference())
+                .policyVersion(snapshot==null?null:snapshot.version())
                 .sourceAccount(source)
                 .beneficiary(beneficiary)
                 .destinationAccount(findInternalDestinationAccount(beneficiary))
@@ -172,6 +187,7 @@ public class TransactionService {
         if (reason == null || reason.isBlank()) throw new IllegalArgumentException("Support override reason required");
         Transaction tx = locked(id);
         assertLiveHold(tx);
+        if(!officerReview(tx,true,reason))return tx;
         completeFinancialTransfer(tx);
         tx.setReleasedVia(ReleasedVia.SUPPORT);
         events.audit(tx,"OFFICER_APPROVED",reason,false);
@@ -182,6 +198,7 @@ public class TransactionService {
     public Transaction rejectPendingTransaction(Long id, String reason) {
         Transaction tx=locked(id);
         assertAwaiting(tx);
+        if(!officerReview(tx,false,reason==null?"Support review":reason))return tx;
         fail(tx,"Rejected by officer: "+(reason==null?"Support review":reason),"OFFICER_REJECTED",false);
         return tx;
     }
@@ -191,7 +208,7 @@ public class TransactionService {
         Transaction tx=ownedHold(reference,user);
         assertLiveHold(tx);
         CustomerService.requireVerified(tx.getSourceAccount().getCustomer());
-        if (devices.trustedReleaseDevice(tx.getSourceAccount().getCustomer().getId()) != null) return "DEVICE";
+        if (tx.getStatus()!=TransactionStatus.BLOCKED&&devices.trustedReleaseDevice(tx.getSourceAccount().getCustomer().getId()) != null) return "DEVICE";
         var previous=otps.findFirstByTransactionIdOrderByIdDesc(tx.getId()).orElse(null);
         if (previous!=null && previous.getCreatedAt().plusSeconds(policy.resendSeconds).isAfter(now()))
             throw new IllegalStateException("Wait "+policy.resendSeconds+" seconds before requesting another code.");
@@ -214,7 +231,7 @@ public class TransactionService {
         Customer customer=CustomerService.requireVerified(tx.getSourceAccount().getCustomer());
         boolean device=otp==null || otp.isBlank();
         if(device) {
-            if(devices.trustedReleaseDevice(customer.getId())==null) throw new IllegalStateException("Email verification required.");
+            if(tx.getStatus()==TransactionStatus.BLOCKED||devices.trustedReleaseDevice(customer.getId())==null) throw new IllegalStateException("Email verification required.");
         } else {
             TransferOtp challenge=otps.findFirstByTransactionIdOrderByIdDesc(tx.getId()).orElseThrow(()->new IllegalStateException("Request a new email verification code."));
             if(challenge.isUsed() || !challenge.getExpiresAt().isAfter(now()) || challenge.getAttempts()>=policy.maxAttempts)
@@ -230,6 +247,7 @@ public class TransactionService {
         }
         completeFinancialTransfer(tx);
         tx.setReleasedVia(device?ReleasedVia.DEVICE:ReleasedVia.OTP);
+        if(bankReviews!=null)bankReviews.supersede("TRANSFER",tx.getId());
         String credential=device?null:devices.grantReleaseTrust(customer);
         events.audit(tx,device?"CUSTOMER_DEVICE_VERIFIED":"CUSTOMER_OTP_VERIFIED",null,false);
         return response(tx,tx.getSourceAccount(),credential);
@@ -268,6 +286,7 @@ public class TransactionService {
         try {
             completeFinancialTransfer(tx);
             tx.setReleasedVia(ReleasedVia.AUTO);
+            if(bankReviews!=null)bankReviews.supersede("TRANSFER",tx.getId());
             events.audit(tx,"HOLD_AUTO_RELEASED",null,true);
         } catch(IllegalArgumentException | IllegalStateException | AccessDeniedException ex) {
             // All business validation precedes any ledger/account mutation.
@@ -301,6 +320,7 @@ public class TransactionService {
         if(tx.getId()!=null) otps.findFirstByTransactionIdOrderByIdDesc(tx.getId()).ifPresent(o->{o.setUsed(true);otps.save(o);});
     }
     private void fail(Transaction tx,String reason,String action,boolean system) {
+        if(bankReviews!=null)bankReviews.supersede("TRANSFER",tx.getId());
         tx.setStatus(TransactionStatus.FAILED); tx.setFailureReason(reason.substring(0,Math.min(reason.length(),255)));
         clearOtp(tx); transactionRepository.save(tx);
         events.audit(tx,action,reason,system);
@@ -308,7 +328,7 @@ public class TransactionService {
     }
     private TransferResponse response(Transaction tx,Account source) {return response(tx,source,null);}
     private TransferResponse response(Transaction tx,Account source,String credential) {
-        String level=tx.getRiskScore()>=HIGH_RISK_THRESHOLD?"HIGH":tx.getRiskScore()>=40?"MEDIUM":"LOW";
+        String level=riskAssessmentRepository.findByTransactionId(tx.getId()).map(r->r.getRiskLevel().name()).orElseGet(()->tx.getRiskScore()>=HIGH_RISK_THRESHOLD?"HIGH":tx.getRiskScore()>=40?"MEDIUM":"LOW");
         return new TransferResponse(tx.getTransactionReference(),tx.getStatus()==TransactionStatus.PENDING?"PENDING_VERIFICATION":tx.getStatus().name(),
             tx.getRiskScore(),level,tx.getRiskReason(),tx.getHoldUntil(),tx.getHoldUntil(),tx.getHoldMode()==null?null:tx.getHoldMode().name(),
             tx.getReleasedVia()==null?"NONE":tx.getReleasedVia().name(),credential,source.getBalance());
@@ -392,8 +412,10 @@ public class TransactionService {
         LocalDateTime start = day.atStartOfDay(india).withZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime();
         LocalDateTime end = day.plusDays(1).atStartOfDay(india).withZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime();
         BigDecimal spent = ledgerEntryRepository.dailyTransferTotal(source.getId(), start, end);
-        if ((spent == null ? BigDecimal.ZERO : spent).add(amount).compareTo(dailyLimit) > 0)
-            throw new IllegalStateException("Daily transfer limit of INR " + dailyLimit + " exceeded.");
+        var configured=activePolicy(); BigDecimal limit=configured==null?dailyLimit:configured.policy().dailyLimit();
+        if(com.fayaz.smartbank.enterprise.EnterpriseAccess.DEFAULT.equals(com.fayaz.smartbank.enterprise.TenantContext.current()))limit=limit.min(dailyLimit);
+        if ((spent == null ? BigDecimal.ZERO : spent).add(amount).compareTo(limit) > 0)
+            throw new IllegalStateException("Daily transfer limit of INR " + limit + " exceeded.");
     }
 
     private void completeFinancialTransfer(Transaction transaction) {
@@ -414,6 +436,7 @@ public class TransactionService {
         if (destination == null && transaction.getBeneficiary() != null) {
             destination = accountRepository.findByAccountNumber(transaction.getBeneficiary().getAccountNumber()).orElse(null);
         }
+        if(destination==null&&!com.fayaz.smartbank.enterprise.EnterpriseAccess.DEFAULT.equals(com.fayaz.smartbank.enterprise.TenantContext.current()))throw new IllegalStateException("External settlement is not available for this institution.");
         if (destination != null && destination.getId().equals(source.getId())) {
             throw new IllegalArgumentException("You cannot transfer money to your own account");
         }
@@ -478,6 +501,7 @@ public class TransactionService {
                 destination = accountRepository.findByAccountNumber(normalized).orElse(null);
             }
         }
+        if(destination==null&&!com.fayaz.smartbank.enterprise.EnterpriseAccess.DEFAULT.equals(com.fayaz.smartbank.enterprise.TenantContext.current()))throw new IllegalArgumentException("Only same-institution accounts are supported for this banking transfer.");
         if (destination != null && beneficiary.getCustomer() != null
                 && destination.getCustomer() != null
                 && destination.getCustomer().getId().equals(beneficiary.getCustomer().getId())) {

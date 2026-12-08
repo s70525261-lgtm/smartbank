@@ -41,10 +41,14 @@ public class FraudReportController {
     private final UserRepository userRepository;
     private final MailService mailService;
     private final AssistantService assistantService;
+    @org.springframework.beans.factory.annotation.Autowired(required=false) private com.fayaz.smartbank.repository.TransactionRepository transactions;
+    @org.springframework.beans.factory.annotation.Autowired(required=false) private com.fayaz.smartbank.enterprise.EnterpriseOperations operations;
 
     @PostMapping
+    @org.springframework.transaction.annotation.Transactional
     public ResponseEntity<FraudReport> create(@RequestBody Map<String, String> body, Authentication authentication) {
         User user = currentUser(authentication);
+        if(user.getRole()!=Role.CUSTOMER)throw new AccessDeniedException("Customers only");
         String category = body.getOrDefault("category", "OTHER").trim().toUpperCase();
         if (!CATEGORIES.contains(category)) {
             throw new IllegalArgumentException("Unknown report category.");
@@ -64,14 +68,21 @@ public class FraudReportController {
                 .description(description)
                 .status("OPEN")
                 .build());
-        notifyAsync(user, saved);
+        if(operations!=null)operations.registerReport(scope(user),saved);
+        if(org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive()){
+            String tenant=com.fayaz.smartbank.enterprise.TenantContext.current();
+            org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(new org.springframework.transaction.support.TransactionSynchronization(){
+                @Override public void afterCommit(){com.fayaz.smartbank.enterprise.TenantContext.run(tenant,()->notifyAsync(user,saved));}
+            });
+        }else notifyAsync(user,saved);
         return ResponseEntity.ok(saved);
     }
 
     @GetMapping("/mine")
     public ResponseEntity<List<Map<String, Object>>> mine(Authentication authentication) {
+        User customer=currentUser(authentication);if(customer.getRole()!=Role.CUSTOMER)throw new AccessDeniedException("Customers only");
         List<Map<String, Object>> out = new ArrayList<>();
-        for (FraudReport r : repository.findByReporterUserIdOrderByCreatedAtDesc(currentUser(authentication).getId())) {
+        for (FraudReport r : repository.findByReporterUserIdOrderByCreatedAtDesc(customer.getId())) {
             out.add(toCustomerView(r));
         }
         return ResponseEntity.ok(out);
@@ -88,10 +99,12 @@ public class FraudReportController {
     }
 
     @PatchMapping("/{id}")
+    @org.springframework.transaction.annotation.Transactional
     public ResponseEntity<Map<String, Object>> update(@PathVariable Long id, @RequestBody Map<String, String> body,
                                                       Authentication authentication) {
         User officer = requireOfficer(authentication);
         FraudReport report = repository.findById(id).orElseThrow(() -> new IllegalArgumentException("Report not found."));
+        String oldStatus=report.getStatus();
         String status = body.get("status");
         if (status != null) {
             status = status.trim().toUpperCase();
@@ -109,11 +122,13 @@ public class FraudReportController {
             report.setOfficerNotes(notes.isEmpty() ? null : notes);
         }
         report.setReviewedBy(officer.getUsername());
+        if(operations!=null)operations.syncLegacyReport(scope(officer),report,!java.util.Objects.equals(oldStatus,report.getStatus()));
         return ResponseEntity.ok(toOfficerView(repository.save(report)));
     }
 
     /** Officer replies to the customer. The customer sees it under their report. Internal notes stay private. */
     @PostMapping("/{id}/reply")
+    @org.springframework.transaction.annotation.Transactional
     public ResponseEntity<Map<String, Object>> reply(@PathVariable Long id, @RequestBody Map<String, String> body,
                                                      Authentication authentication) {
         User officer = requireOfficer(authentication);
@@ -122,6 +137,7 @@ public class FraudReportController {
         if (text.length() < 2 || text.length() > 2000) {
             throw new IllegalArgumentException("Reply must be 2-2000 characters.");
         }
+        if(operations!=null)operations.syncLegacyReport(scope(officer),report,false);
         messageRepository.save(FraudReportMessage.builder()
                 .reportId(report.getId())
                 .authorRole("OFFICER")
@@ -139,7 +155,14 @@ public class FraudReportController {
     public ResponseEntity<Map<String, Object>> summary(@PathVariable Long id, Authentication authentication) {
         requireOfficer(authentication);
         FraudReport r = repository.findById(id).orElseThrow(() -> new IllegalArgumentException("Report not found."));
-        String text = assistantService.summarizeCase(r.getCategory(), r.getTransactionReference(), r.getDescription());
+        String text = "Category: "+r.getCategory()+". Status: "+r.getStatus()+". ";
+        if(transactions!=null&&r.getTransactionReference()!=null){
+            var tx=transactions.findByTransactionReference(r.getTransactionReference()).orElse(null);
+            if(tx!=null&&tx.getSourceAccount().getCustomer().getUser().getId().equals(r.getReporterUserId()))
+                text+="Stored evidence: "+tx.getStatus()+", risk score "+tx.getRiskScore()+", reason codes "+(tx.getRiskCodes()==null?"none":tx.getRiskCodes())+". ";
+            else text+="No matching owned transfer was verified. ";
+        }
+        text += "Review the reported incident and independently verify the transaction evidence. Contact the customer through an authenticated channel; never request their PIN or OTP. Record the findings and escalate suspected fraud. Human review required.";
         return ResponseEntity.ok(Map.of("summary", text));
     }
 
@@ -204,6 +227,7 @@ public class FraudReportController {
     }
 
     private void notifyAsync(User reporter, FraudReport report) {
+        String tenant=com.fayaz.smartbank.enterprise.TenantContext.current();
         CompletableFuture.runAsync(() -> {
             try {
                 if (reporter.getEmail() != null && !reporter.getEmail().isBlank()) {
@@ -213,8 +237,8 @@ public class FraudReportController {
                                     + "If money is at risk right now, contact your bank immediately. "
                                     + "SmartBank will never ask for your password, PIN or OTP.\n\n- SmartBank");
                 }
-                for (User officer : userRepository.findByRole(Role.BANK_OFFICER)) {
-                    if (officer.getEmail() != null && !officer.getEmail().isBlank()) {
+                for (User officer : userRepository.findByRoleInTenant(Role.BANK_OFFICER,tenant)) {
+                    if (officer.getStatus()==com.fayaz.smartbank.entity.UserStatus.ACTIVE && officer.getEmail() != null && !officer.getEmail().isBlank()) {
                         mailService.send(officer.getEmail(), "New fraud report #" + report.getId() + " (" + report.getCategory() + ")",
                                 "A customer (" + reporter.getUsername() + ") submitted a fraud report. "
                                         + "Open the Fraud Cases page in SmartBank to review it.");
@@ -226,9 +250,10 @@ public class FraudReportController {
         });
     }
 
+    private com.fayaz.smartbank.enterprise.EnterpriseAccess.Scope scope(User u){return new com.fayaz.smartbank.enterprise.EnterpriseAccess.Scope(com.fayaz.smartbank.enterprise.TenantContext.current(),u.getId(),u.getRole());}
     private User requireOfficer(Authentication authentication) {
         User user = currentUser(authentication);
-        if (user.getRole() != Role.BANK_OFFICER) {
+        if (user.getRole()!=Role.BANK_OFFICER&&user.getRole()!=Role.RISK_ANALYST) {
             throw new AccessDeniedException("Officers only");
         }
         return user;

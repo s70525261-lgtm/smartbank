@@ -29,7 +29,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI();
-        return !(path.startsWith("/api/auth/") || path.equals("/api/public/cancel-hold") || (path.startsWith("/api/transactions/reference/")
+        return !(path.startsWith("/api/auth/") || path.equals("/api/enterprise/knowledge/ask") || path.endsWith("/copilot") || path.equals("/api/public/cancel-hold") || (path.startsWith("/api/transactions/reference/")
                 && (path.endsWith("/otp") || path.endsWith("/confirm") || path.endsWith("/cancel"))))
                 || "OPTIONS".equalsIgnoreCase(request.getMethod());
     }

@@ -1,3 +1,5 @@
+import EnterprisePortal from "./pages/EnterprisePortal";
+import PlatformLanding from "./pages/PlatformLanding";
 import KycOnboarding from "./pages/KycOnboarding";
 import CancelHold from "./pages/CancelHold";
 import { Suspense, lazy, useEffect, useState } from "react";
@@ -64,6 +66,15 @@ function App() {
     localStorage.getItem("smartbank_role")
   );
 
+  const [enterpriseSession,setEnterpriseSession]=useState(null);
+  useEffect(()=>{
+    if(!token||role==="CUSTOMER")return;
+    const controller=new AbortController();
+    fetch(API_URL+"/api/enterprise/session",{headers:{Authorization:"Bearer "+token},signal:controller.signal})
+      .then(async r=>{if(!r.ok)throw new Error("Workspace access unavailable. Sign in again.");return r.json();})
+      .then(data=>setEnterpriseSession({token,data})).catch(e=>{if(e.name!=="AbortError")setEnterpriseSession({token,error:e.message});});
+    return ()=>controller.abort();
+  },[token,role]);
   const [activePage, setActivePage] = useState("dashboard");
   const [menuOpen, setMenuOpen] = useState(false);
   const [kycGate, setKycGate] = useState(null);
@@ -71,7 +82,7 @@ function App() {
   const verified = role === "BANK_OFFICER" || (kycGate?.token === token && kycGate?.status?.kycStatus === "VERIFIED" && kycGate?.status?.customerStatus === "ACTIVE");
 
   useEffect(() => {
-    if (!token || role === "BANK_OFFICER") return;
+    if (!token || role !== "CUSTOMER") return;
     const controller = new AbortController();
     fetch(`${API_URL}/api/kyc/status`, {headers:{Authorization:`Bearer ${token}`},cache:"no-store",signal:controller.signal})
       .then(async r => {
@@ -85,7 +96,7 @@ function App() {
 
   // Warm data + page chunks as soon as a customer session exists.
   useEffect(() => {
-    if (!token || role === "BANK_OFFICER" || !verified) return;
+    if (!token || role !== "CUSTOMER" || !verified) return;
     prefetch(API_URL, token);
     const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 800));
     idle(() => {
@@ -147,6 +158,7 @@ function App() {
 
   // Public pages (available signed in or out)
   if (path === "/cancel-hold") return <div className="app-shell public-shell"><div className="public-tools"><ThemeToggle/></div><CancelHold onNavigate={navigate}/></div>;
+  if (path === "/platform") return withChrome(<PlatformLanding onNavigate={navigate}/>);
   if (path === "/privacy") return withChrome(<Privacy onNavigate={navigate} />);
   if (path === "/terms") return withChrome(<Terms onNavigate={navigate} />);
   if (!KNOWN_PATHS.includes(path)) return withChrome(<NotFound onNavigate={navigate} />);
@@ -155,6 +167,13 @@ function App() {
     return withChrome(<Login onLogin={handleLogin} onNavigate={navigate} />);
   }
 
+  if (role !== "CUSTOMER") {
+    if(enterpriseSession?.token!==token)return withChrome(<Loading/>);
+    if(enterpriseSession.error)return withChrome(<main className="kyc-shell"><section className="kyc-card"><h1>Workspace unavailable</h1><p role="alert">{enterpriseSession.error}</p><button onClick={handleLogout}>Sign out</button></section></main>);
+    const session=enterpriseSession.data;
+    if(path==="/enterprise"||role!=="BANK_OFFICER")
+      return <EnterprisePortal token={token} session={session} onLogout={handleLogout} onLegacy={role==="BANK_OFFICER"?()=>navigate("/"):undefined}/>;
+  }
   if (role !== "BANK_OFFICER" && !verified) {
     if (kycGate?.token !== token) return withChrome(<Loading />);
     if (kycGate.error) return withChrome(<section className="kyc-shell"><div className="kyc-card"><h1>Verification status unavailable</h1><p role="alert">{kycGate.error}</p><button className="primary-action-button" onClick={() => {setKycGate(null);setKycRetry(n=>n+1);}}>Try again</button><button className="back-dashboard-button" onClick={handleLogout}>Sign out</button></div></section>);
@@ -172,6 +191,7 @@ function App() {
         token={token}
         onLogout={handleLogout}
         onNavigate={handleNavigate}
+        onEnterprise={()=>navigate("/enterprise")}
       />
       </Suspense>
     );

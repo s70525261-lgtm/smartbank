@@ -60,8 +60,8 @@ public class SecurityConfig {
                         // =====================================
 
                         .requestMatchers(
-                                "/api/auth/**",
-                                "/actuator/**", "/api/public/cancel-hold"
+                                "/api/auth/institutions", "/api/auth/register", "/api/auth/verify-registration", "/api/auth/login", "/api/auth/verify-mfa", "/api/auth/forgot-password", "/api/auth/reset-password",
+                                "/actuator/health", "/actuator/health/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/api/public/cancel-hold"
                         ).permitAll()
 
                         // =====================================
@@ -150,7 +150,7 @@ public class SecurityConfig {
         configuration.setAllowedHeaders(
                 List.of(
                         "Authorization",
-                        "Content-Type", "X-SmartBank-Device"
+                        "Content-Type", "X-SmartBank-Device", "X-SmartBank-Signature"
                 )
         );
 

@@ -12,8 +12,13 @@ public class HoldReleaseJob {
  private final TransactionService transfers;
  private final Clock clock;
  private static final org.slf4j.Logger log=org.slf4j.LoggerFactory.getLogger(HoldReleaseJob.class);
+ @org.springframework.beans.factory.annotation.Autowired(required=false) private com.fayaz.smartbank.enterprise.TenantDirectory tenants;
  @Scheduled(fixedDelay=60000)
  public void releaseDue() {
+  if(tenants==null){releaseTenant();return;}
+  for(String t:tenants.activeTenants()) com.fayaz.smartbank.enterprise.TenantContext.run(t,this::releaseTenant);
+ }
+ private void releaseTenant(){
   for(Long id:transactions.findDueHolds(List.of(TransactionStatus.PENDING,TransactionStatus.BLOCKED),LocalDateTime.now(clock))) {
    try {transfers.processDueHold(id);} catch(RuntimeException ex){log.warn("Hold processing failed for ID {}; will retry",id);}
   }

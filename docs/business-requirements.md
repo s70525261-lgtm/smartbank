@@ -1,0 +1,2 @@
+# Business requirements
+Assumed customer needs, not interview findings: cooperative institution wants lower limits and uncomplicated imports; regional institution wants risk evidence and dual approvals; digital institution wants source-backed support and integration monitoring. The acceptance criteria are scoped to synthetic data and require separate staff identities before approval. Real balances remain in the legacy ledger. Availability, latency, security assurance, and external stakeholder approval are not established by a successful build.

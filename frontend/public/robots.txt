@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /enterprise
+Disallow: /cancel-hold
 
 Sitemap: https://smartbank.up.railway.app/sitemap.xml

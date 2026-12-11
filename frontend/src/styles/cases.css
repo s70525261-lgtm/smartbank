@@ -1,12 +1,12 @@
 .cases-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .cases-tabs button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--ui-border, #c7d3d8); background: var(--ui-surface, #fff); color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
-.cases-tabs button.on { background: #b81d4a; border-color: #b81d4a; color: #fff; }
+.cases-tabs button.on { background: #0b5f58; border-color: #0b5f58; color: #fff; }
 .cases-empty { opacity: .7; padding: 16px 0; }
 .cases-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .case-card { background: var(--ui-surface, #fff); border: 1px solid var(--ui-border, #dde5e8); border-radius: 16px; overflow: hidden; }
 .case-head { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 14px 16px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; min-height: 56px; }
 .case-head small { flex-basis: 100%; opacity: .7; }
-.case-id { font-weight: 700; color: #b81d4a; }
+.case-id { font-weight: 700; color: #0b5f58; }
 .case-status { font-size: 0.8125rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; border: 1px solid transparent; }
 .s-open { background: #fff4e0; color: #8a5200; } .s-investigating { background: #e6f0ff; color: #0b3d91; }
 .s-resolved { background: #e3f6ee; color: #0b5f3a; } .s-rejected { background: #eceff1; color: #37474f; }
@@ -14,10 +14,10 @@
 .case-body label { display: block; font-weight: 600; margin: 12px 0 6px; }
 .case-body select, .case-body textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--ui-border, #c7d3d8); border-radius: 10px; font: inherit; background: var(--ui-surface, #fff); color: inherit; }
 .case-desc { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--ui-bg, #f4f7f8); padding: 12px; border-radius: 10px; }
-.case-btn { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #b81d4a; background: #fff; color: #b81d4a; font: inherit; font-weight: 700; cursor: pointer; }
-.case-btn.primary { background: #b81d4a; color: #fff; } .case-btn:disabled { opacity: .6; }
+.case-btn { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #0b5f58; background: #fff; color: #0b5f58; font: inherit; font-weight: 700; cursor: pointer; }
+.case-btn.primary { background: #0b5f58; color: #fff; } .case-btn:disabled { opacity: .6; }
 .case-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 12px; }
-.case-summary { margin-top: 10px; padding: 12px; border-radius: 10px; background: #eef7f5; border-left: 4px solid #b81d4a; white-space: pre-wrap; }
+.case-summary { margin-top: 10px; padding: 12px; border-radius: 10px; background: #eef7f5; border-left: 4px solid #0b5f58; white-space: pre-wrap; }
 .case-err { color: #9b1c1c; }
 .case-summary { white-space: normal; }
 .case-summary-text p { margin: 0 0 6px; line-height: 1.5; }
@@ -26,6 +26,6 @@
 .case-thread h3 { margin: 0 0 8px; font-size: 0.9375rem; }
 .case-thread .case-btn { margin-top: 10px; }
 .case-muted { opacity: .7; margin: 0 0 8px; }
-.case-reply { background: #eef7f5; border-left: 4px solid #b81d4a; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+.case-reply { background: #eef7f5; border-left: 4px solid #0b5f58; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
 .case-reply p { margin: 0 0 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .case-reply small { opacity: .7; }

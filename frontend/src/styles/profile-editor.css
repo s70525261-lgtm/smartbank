@@ -11,7 +11,7 @@
 .pe-field input:disabled { opacity: .65; background: var(--ui-bg, #f4f7f8); }
 .pe-notice { margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; font-size: .9rem; }
 .pe-notice.success { background: #e3f6ee; color: #0b5f3a; } .pe-notice.error { background: #fdecec; color: #9b1c1c; }
-.pe-save { margin-top: 16px; min-height: 46px; padding: 0 22px; border: 0; border-radius: 10px; background: #b81d4a; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.pe-save { margin-top: 16px; min-height: 46px; padding: 0 22px; border: 0; border-radius: 10px; background: #0b5f58; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 .pe-save:disabled { opacity: .6; }
 @media (max-width: 700px) { .pe-grid { grid-template-columns: 1fr; } .pe-save { width: 100%; } }
 :root[data-theme="dark"] .pe-banner { background: #3a2b0c; color: #f3d58c; }

@@ -1,7 +1,7 @@
 /* Shared original art direction. Images are contained in their own grid area;
    text never overlays them and important information is never image-only. */
 :root {
-  --art-deep: #1f0f1c;
+  --art-deep: #103c40;
   --art-mint: #c9f2dc;
   --art-gold: #e6bb73;
 }
@@ -26,7 +26,7 @@
   column-gap: clamp(14px, 3vw, 36px);
   row-gap: 12px;
   padding: clamp(16px, 3vw, 30px);
-  background: linear-gradient(120deg, #1a0b16, #5a1a3e 85%, #7a2150);
+  background: linear-gradient(120deg, #0b292d, #164e50);
   color: #f5fbf8;
   border: 1px solid #30605e;
   border-radius: 20px;
@@ -39,8 +39,8 @@
 .illustrated-heading :is(h1,h2) { color: #fff; line-height: 1.18; margin: 8px 0; letter-spacing: -.025em; }
 .illustrated-heading p { color: #d7e9e4; margin: 0; line-height: 1.55; }
 .illustrated-heading .eyebrow { color: var(--art-gold); letter-spacing: .13em; font-size: 0.8125rem; }
-.illustrated-heading > button { color: #f4fbf8; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.35); border-radius: 10px; min-height: 44px; }
-.illustrated-heading > button:hover { background: rgba(255,255,255,.2); color: #fff; }
+.illustrated-heading > button { color: #f4fbf8; background: #1d5758; border: 1px solid #72a9a2; border-radius: 10px; min-height: 44px; }
+.illustrated-heading > button:hover { background: #28696a; color: #fff; }
 .illustrated-heading > select { background: var(--ui-surface); color: var(--ui-text); min-height: 44px; }
 .kyc-intro { margin-bottom: 20px; }
 .kyc-intro h1 { font-size: clamp(22px, 3.4vw, 34px); }

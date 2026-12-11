@@ -117,7 +117,7 @@
   align-items: center;
   justify-content: center;
   background: #eef4ff;
-  color: #d6285a;
+  color: #0f766e;
   font-size: 1.25rem;
   font-weight: 700;
 }
@@ -165,7 +165,7 @@
 .transfer-form-group select:focus,
 .transfer-form-group textarea:focus {
   border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(214, 40, 90, 0.1);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1);
 }
 
 .transfer-form-group textarea {
@@ -260,7 +260,7 @@
   border: none;
   border-radius: 11px;
   padding: 13px 18px;
-  background: #d6285a;
+  background: #0f766e;
   color: #ffffff;
   font-size: 0.875rem;
   font-weight: 700;
@@ -274,7 +274,7 @@
 .transfer-submit-button:hover:not(:disabled) {
   background: #1d4ed8;
   transform: translateY(-1px);
-  box-shadow: 0 5px 14px rgba(214, 40, 90, 0.2);
+  box-shadow: 0 5px 14px rgba(15, 118, 110, 0.2);
 }
 
 .transfer-submit-button:disabled {

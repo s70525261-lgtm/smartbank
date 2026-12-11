@@ -9,15 +9,15 @@
   background:
     radial-gradient(
       circle at 10% 20%,
-      rgba(15, 118, 110, 0.14),
+      rgba(214, 40, 90, 0.14),
       transparent 30%
     ),
     radial-gradient(
       circle at 90% 80%,
-      rgba(217, 164, 65, 0.12),
+      rgba(252, 71, 120, 0.12),
       transparent 30%
     ),
-    #f3f7f6;
+    #f7f5f8;
 }
 
 .login-background-shape {
@@ -32,7 +32,7 @@
   height: 380px;
   top: -180px;
   right: -100px;
-  background: rgba(15, 118, 110, 0.08);
+  background: rgba(214, 40, 90, 0.08);
 }
 
 .shape-two {
@@ -40,7 +40,7 @@
   height: 300px;
   bottom: -160px;
   left: -100px;
-  background: rgba(217, 164, 65, 0.08);
+  background: rgba(252, 71, 120, 0.08);
 }
 
 .login-container {
@@ -52,7 +52,7 @@
   z-index: 1;
   overflow: hidden;
   background: #ffffff;
-  border: 1px solid #dfe8e5;
+  border: 1px solid #e6e1e8;
   border-radius: 28px;
   box-shadow:
     0 30px 70px rgba(13, 43, 48, 0.12),
@@ -68,9 +68,9 @@
   background:
     linear-gradient(
       145deg,
-      #0a2326 0%,
-      #0d4a4a 50%,
-      #0f766e 100%
+      #120a14 0%,
+      #4a1630 50%,
+      #d6285a 100%
     );
 }
 
@@ -161,7 +161,7 @@
 .form-group label {
   display: block;
   margin-bottom: 9px;
-  color: #1f4549;
+  color: #3a1830;
   font-size: 0.8125rem;
   font-weight: 700;
 }
@@ -196,9 +196,9 @@
 }
 
 .input-wrapper input:focus {
-  border-color: #0f766e;
+  border-color: #d6285a;
   background: white;
-  box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.08);
+  box-shadow: 0 0 0 4px rgba(214, 40, 90, 0.08);
 }
 
 .password-toggle {
@@ -206,7 +206,7 @@
   right: 12px;
   border: 0;
   background: transparent;
-  color: #0f766e;
+  color: #d6285a;
   font-size: 0.8125rem;
   font-weight: 700;
 }
@@ -246,10 +246,10 @@
   gap: 12px;
   border: 0;
   border-radius: 12px;
-  background: #0f766e;
+  background: #d6285a;
   color: white;
   font-weight: 700;
-  box-shadow: 0 8px 18px rgba(15, 118, 110, 0.22);
+  box-shadow: 0 8px 18px rgba(214, 40, 90, 0.22);
   transition: 0.2s ease;
 }
 
@@ -309,7 +309,7 @@
   .mobile-brand {
     display: block;
     margin-bottom: 18px;
-    color: #0f766e;
+    color: #d6285a;
     font-size: 0.875rem;
     font-weight: 800;
   }

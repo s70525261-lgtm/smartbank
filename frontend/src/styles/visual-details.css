@@ -18,7 +18,7 @@
 .compact-art { width: 82px; flex: 0 0 82px; border-radius: 9px; }
 .support-art { width: 44px; flex: 0 0 44px; border-radius: 8px; }
 .support-card > div { min-width: 0; }
-.smartbot-fab { overflow: hidden; background: #103c40; }
+.smartbot-fab { overflow: hidden; background: #1f0f1c; }
 .smartbot-fab .bot-avatar-art, .smartbot-avatar .bot-avatar-art { border-radius: 50%; width: 100%; height: 100%; overflow: hidden; }
 .smartbot-fab .bot-avatar-art img, .smartbot-avatar .bot-avatar-art img { width: 100%; height: 100%; aspect-ratio: 1; object-fit: cover; object-position: center 25%; }
 .smartbot-avatar { overflow: hidden; padding: 0; flex-shrink: 0; }

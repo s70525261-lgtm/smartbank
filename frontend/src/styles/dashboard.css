@@ -1,7 +1,7 @@
 .banking-layout {
   min-height: 100vh;
   display: flex;
-  background: #f3f7f6;
+  background: #f7f5f8;
 }
 
 /* SIDEBAR */
@@ -17,7 +17,7 @@
   display: flex;
   flex-direction: column;
   padding: 26px 16px;
-  background: #0d2b30;
+  background: #1a1020;
   color: white;
 }
 
@@ -36,10 +36,10 @@
   align-items: center;
   justify-content: center;
   border-radius: 12px;
-  background: linear-gradient(135deg, #0f766e, #2a9d8f);
+  background: linear-gradient(135deg, #d6285a, #9b8cff);
   color: white;
   font-weight: 800;
-  box-shadow: 0 8px 20px rgba(15, 118, 110, 0.28);
+  box-shadow: 0 8px 20px rgba(214, 40, 90, 0.28);
 }
 
 .sidebar-brand strong {
@@ -96,9 +96,9 @@
 }
 
 .nav-link.active {
-  background: #0f766e;
+  background: #d6285a;
   color: white;
-  box-shadow: 0 8px 18px rgba(15, 118, 110, 0.2);
+  box-shadow: 0 8px 18px rgba(214, 40, 90, 0.2);
 }
 
 .nav-link.active span {
@@ -127,7 +127,7 @@
   justify-content: center;
   flex-shrink: 0;
   border-radius: 8px;
-  background: rgba(15, 118, 110, 0.2);
+  background: rgba(214, 40, 90, 0.2);
   color: #8ea5ff;
   font-size: 0.8125rem;
   font-weight: 800;
@@ -211,7 +211,7 @@
   height: 6px;
   border: 2px solid white;
   border-radius: 50%;
-  background: #0f766e;
+  background: #d6285a;
 }
 
 .topbar-divider {
@@ -234,7 +234,7 @@
   justify-content: center;
   border-radius: 11px;
   background: #dfe7ff;
-  color: #0f766e;
+  color: #d6285a;
   font-weight: 800;
 }
 
@@ -244,7 +244,7 @@
 }
 
 .user-info strong {
-  color: #17383d;
+  color: #2a1220;
   font-size: 0.8125rem;
 }
 
@@ -277,7 +277,7 @@
 .eyebrow {
   display: block;
   margin-bottom: 7px;
-  color: #0f766e;
+  color: #d6285a;
   font-size: 0.8125rem;
   font-weight: 800;
   letter-spacing: 1.4px;
@@ -313,8 +313,8 @@
 
 .refresh-button:hover,
 .view-all-button:hover {
-  border-color: #0f766e;
-  color: #0f766e;
+  border-color: #d6285a;
+  color: #d6285a;
 }
 
 /* STATS */
@@ -356,7 +356,7 @@
   justify-content: center;
   border-radius: 9px;
   background: #e8edff;
-  color: #0f766e;
+  color: #d6285a;
   font-weight: 800;
 }
 
@@ -415,8 +415,8 @@
       rgba(255, 255, 255, 0.12),
       transparent 28%
     ),
-    linear-gradient(135deg, #0a2326, #0f766e);
-  box-shadow: 0 14px 28px rgba(15, 118, 110, 0.17);
+    linear-gradient(135deg, #120a14, #d6285a);
+  box-shadow: 0 14px 28px rgba(214, 40, 90, 0.17);
 }
 
 .bank-card-header {
@@ -494,7 +494,7 @@
 
 .section-header h2 {
   margin: 0;
-  color: #17383d;
+  color: #2a1220;
   font-size: 0.9375rem;
 }
 
@@ -538,13 +538,13 @@
   justify-content: center;
   margin-bottom: 11px;
   border-radius: 8px;
-  background: #d9f0ec;
-  color: #0f766e;
+  background: #fde6ed;
+  color: #d6285a;
   font-size: 0.8125rem;
 }
 
 .quick-actions strong {
-  color: #1f4549;
+  color: #3a1830;
   font-size: 0.8125rem;
 }
 
@@ -594,7 +594,7 @@
   justify-content: center;
   border-radius: 9px;
   background: #edf1ff;
-  color: #0f766e;
+  color: #d6285a;
   font-weight: 800;
 }
 
@@ -659,7 +659,7 @@
 }
 
 .transaction-amount {
-  color: #17383d;
+  color: #2a1220;
   font-size: 0.8125rem;
   text-align: right;
 }
@@ -782,8 +782,8 @@
   justify-content: center;
   margin-bottom: 20px;
   border-radius: 20px;
-  background: #d9f0ec;
-  color: #0f766e;
+  background: #fde6ed;
+  color: #d6285a;
   font-size: 1.625rem;
 }
 
@@ -801,7 +801,7 @@
   padding: 10px 15px;
   border: 0;
   border-radius: 9px;
-  background: #0f766e;
+  background: #d6285a;
   color: white;
   font-size: 0.8125rem;
   font-weight: 700;
@@ -815,7 +815,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: #f3f7f6;
+  background: #f7f5f8;
 }
 
 .loading-logo {
@@ -825,7 +825,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 16px;
-  background: #0f766e;
+  background: #d6285a;
   color: white;
   font-size: 1.5625rem;
   font-weight: 800;
@@ -836,7 +836,7 @@
   height: 25px;
   margin-top: 22px;
   border: 3px solid #dfe5f2;
-  border-top-color: #0f766e;
+  border-top-color: #d6285a;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -904,7 +904,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    color: #17383d;
+    color: #2a1220;
     font-size: 0.875rem;
   }
 

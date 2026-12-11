@@ -43,6 +43,7 @@ import "./styles/kyc.css";
 import "./styles/illustrations.css";
 import "./styles/design.css";
 import "./styles/visual-details.css";
+import "./styles/studio.css";
 
 function Loading() {
   return (

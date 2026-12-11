@@ -12,7 +12,7 @@
       }
       try {
         var t = localStorage.getItem("smartbank_theme");
-        if (!t && window.matchMedia("(prefers-color-scheme: dark)").matches) t = "dark";
+        if (!t) t = "dark";
         if (t) document.documentElement.dataset.theme = t;
       } catch (e) {}
     </script>
@@ -43,7 +43,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   </head>
   <body>
     <noscript>SmartBank needs JavaScript to run. Please enable JavaScript in your browser.</noscript>

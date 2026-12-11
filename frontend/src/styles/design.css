@@ -9,7 +9,7 @@
   --btn-radius: 0.5rem;
   --btn-on-primary: #ffffff;
   --btn-border: #b9c8d2;
-  --focus-ring: 0 0 0 3px rgba(15, 118, 110, 0.35);
+  --focus-ring: 0 0 0 3px rgba(214, 40, 90, 0.35);
   --fs-body: 1rem;
   --fs-small: 0.875rem;
   --fs-h1: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem);
@@ -20,7 +20,7 @@
 :root[data-theme="dark"] {
   --btn-on-primary: #04201d;
   --btn-border: #3b5a61;
-  --focus-ring: 0 0 0 3px rgba(94, 234, 212, 0.45);
+  --focus-ring: 0 0 0 3px rgba(255, 127, 163, 0.45);
 }
 
 /* ---------- Fluid type: everything is rem, the root scales with the screen ---------- */

@@ -5,17 +5,17 @@
    Dark mode swaps the variables below.
    ========================================================= */
 :root {
-  --ui-bg: #f4f7f9;
+  --ui-bg: #f7f5f8;
   --ui-surface: #ffffff;
   --ui-surface-2: #f6f9fb;
   --ui-border: #dbe4ea;
   --ui-text: #0f2230;
   --ui-muted: #4d6270;
-  --ui-primary: #0f766e;
-  --ui-primary-strong: #0b5f58;
-  --ui-primary-soft: #e0f2ef;
-  --ui-accent: #d9a441;
-  --ui-in: #0f766e;
+  --ui-primary: #d6285a;
+  --ui-primary-strong: #b81d4a;
+  --ui-primary-soft: #fde6ed;
+  --ui-accent: #FC4778;
+  --ui-in: #d6285a;
   --ui-out: #b45309;
   --ui-ok: #067647;   --ui-ok-soft: #e3f6ec;
   --ui-warn: #8a4b00; --ui-warn-soft: #fff1d6;
@@ -30,10 +30,10 @@
   --ui-border: #2b454b;
   --ui-text: #e8f2f0;
   --ui-muted: #a3bbb9;
-  --ui-primary: #2dd4bf;
-  --ui-primary-strong: #5eead4;
-  --ui-primary-soft: #14383a;
-  --ui-in: #2dd4bf;
+  --ui-primary: #FC4778;
+  --ui-primary-strong: #FF7FA3;
+  --ui-primary-soft: #3a1422;
+  --ui-in: #FC4778;
   --ui-out: #f0a35c;
   --ui-ok: #34d399;   --ui-ok-soft: #123a2c;
   --ui-warn: #fbbf24; --ui-warn-soft: #3b2f12;
@@ -74,7 +74,7 @@ h1, h2, h3, h4, strong { color: var(--ui-text); }
   color: var(--ui-text);
 }
 .stat-card.balance-card {
-  background: linear-gradient(135deg, #0f766e, #0a4f4a);
+  background: linear-gradient(135deg, #d6285a, #8f1538);
   border-color: transparent;
 }
 .stat-card.balance-card span, .stat-card.balance-card strong, .stat-card.balance-card small { color: #ffffff; }
@@ -101,7 +101,7 @@ h1, h2, h3, h4, strong { color: var(--ui-text); }
 }
 .sidebar-brand strong { color: var(--ui-text); }
 .sidebar-brand span, .sidebar-section-title { color: var(--ui-muted); }
-.sidebar-logo, .loading-logo { background: linear-gradient(135deg, #12877e, #0a4f4a); color: #ffffff; box-shadow: none; }
+.sidebar-logo, .loading-logo { background: linear-gradient(135deg, #12877e, #8f1538); color: #ffffff; box-shadow: none; }
 .nav-link, .logout-button {
   color: var(--ui-muted);
   background: transparent;
@@ -164,8 +164,8 @@ h1, h2, h3, h4, strong { color: var(--ui-text); }
 :root[data-theme="dark"] .login-button, :root[data-theme="dark"] .transfer-submit-button,
 :root[data-theme="dark"] .primary-action-button { background: #14b8a6; color: #04201d; }
 .login-button:hover:not(:disabled), .transfer-submit-button:hover:not(:disabled),
-.primary-action-button:hover:not(:disabled) { background: #094b46; transform: none; filter: none; }
-:root[data-theme="dark"] .login-button:hover:not(:disabled) { background: #2dd4bf; }
+.primary-action-button:hover:not(:disabled) { background: #6d1a3c; transform: none; filter: none; }
+:root[data-theme="dark"] .login-button:hover:not(:disabled) { background: #FC4778; }
 .login-button:disabled, .transfer-submit-button:disabled, .primary-action-button:disabled { opacity: 0.55; box-shadow: none; }
 
 .topbar-signout { background: var(--ui-surface); color: var(--ui-primary-strong); border: 1px solid var(--ui-primary); }
@@ -191,7 +191,7 @@ h1, h2, h3, h4, strong { color: var(--ui-text); }
 .amount-input-wrapper input:focus {
   background: var(--ui-surface);
   border-color: var(--ui-primary);
-  box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.18);
+  box-shadow: 0 0 0 4px rgba(214, 40, 90, 0.18);
 }
 .form-group label, .transfer-form-group label, .form-field label { color: var(--ui-text); font-weight: 700; }
 .input-icon, .currency-symbol { color: var(--ui-muted); }
@@ -224,7 +224,7 @@ h1, h2, h3, h4, strong { color: var(--ui-text); }
 /* ---------- Bank card ---------- */
 .bank-card {
   background: radial-gradient(circle at 88% 8%, rgba(255, 255, 255, 0.16), transparent 30%),
-    linear-gradient(135deg, #0a2326 0%, #0d4a4a 55%, #0f766e 100%);
+    linear-gradient(135deg, #120a14 0%, #4a1630 55%, #d6285a 100%);
   border-radius: 20px;
   box-shadow: 0 14px 30px rgba(10, 35, 38, 0.25);
 }

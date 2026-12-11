@@ -37,7 +37,7 @@
 
   background: linear-gradient(
     135deg,
-    #0f766e,
+    #d6285a,
     #0d9488
   );
 
@@ -257,7 +257,7 @@
 }
 
 .transaction-filters select:focus {
-  border-color: #0f766e;
+  border-color: #d6285a;
 }
 
 /* =========================================================

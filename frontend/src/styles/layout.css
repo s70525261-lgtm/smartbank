@@ -67,7 +67,7 @@ form:has(> .transfer-form-group) { display: flex; flex-direction: column; gap: 1
 .transaction-filters-extra { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-top: 12px; }
 .transaction-filters-extra label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8125rem; font-weight: 600; flex: 1 1 130px; min-width: 0; }
 .transaction-filters-extra input { min-height: 44px; padding: 0 12px; border: 1px solid var(--ui-border, #c7d3d8); border-radius: 10px; font: inherit; width: 100%; box-sizing: border-box; background: var(--ui-surface, #fff); color: inherit; }
-.csv-button { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #0b5f58; background: #fff; color: #0b5f58; font: inherit; font-weight: 700; cursor: pointer; }
+.csv-button { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #b81d4a; background: #fff; color: #b81d4a; font: inherit; font-weight: 700; cursor: pointer; }
 .csv-button:disabled { opacity: .5; cursor: default; }
 @media (max-width: 800px) { .csv-button { flex: 1 1 100%; } }
 
@@ -76,7 +76,7 @@ form:has(> .transfer-form-group) { display: flex; flex-direction: column; gap: 1
   color: var(--ui-text);
 }
 :root[data-theme="dark"] .main-area small { color: var(--ui-muted); }
-:root[data-theme="dark"] .transaction-count { background: #0f3d38; color: #d7f5f0; }
+:root[data-theme="dark"] .transaction-count { background: #3a1422; color: #d7f5f0; }
 :root[data-theme="dark"] .main-area small, :root[data-theme="dark"] .main-area .safety-hint { color: #b6c7cc !important; }
 .transaction-filters.transaction-filters-extra { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; align-items: end; padding: 0; margin: 12px 0 0; border: 0; }
 .transaction-filters-extra label { flex: none; width: auto; margin: 0; padding: 0; }
